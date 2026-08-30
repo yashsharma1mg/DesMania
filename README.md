@@ -1,96 +1,28 @@
 # DesMania
 
-DesMania is a documented, React prototype for the Diagnostics Ideal Checkout flow. It was built for a fixed 360px mobile canvas and preserves both the final coded experience and the design-system reasoning that led to it.
+DesMania is a 360px pre-payment diagnostics booking-flow prototype built with React, Vite, TypeScript, and CSS Modules.
 
-This repository is not only a runnable prototype. It is also a record of how the checkout screens were deconstructed, specified, audited, implemented, iterated, and verified.
+It is the demonstration layer in a three-part design-to-interface pipeline:
 
-## 1. What This System Is
+- [Dopamine Design Harness](https://github.com/yashsharma1mg/dopamine-design-harness) governs the agent's design workflow.
+- [Dopamine 2.0](https://github.com/yashsharma1mg/dopamine-2.0) provides the token and component system.
+- This repository demonstrates the resulting diagnostics checkout experience and preserves the design reasoning behind it.
 
-DesMania has two connected systems working together:
+This is a local, deterministic prototype for interaction and visual-fidelity review. It is not a production checkout, payment integration, or persistent booking system.
 
-1. **Design-system knowledge system**
-   - Converts Figma/UI decisions into reusable specs.
-   - Stores token references, component behavior, accessibility rules, and implementation constraints.
-   - Keeps a cache of design decisions and token audit results so future work can build on prior work.
+## Preview
 
-2. **Runnable checkout prototype**
-   - Implements the Diagnostics Checkout happy path in Vite, React, TypeScript, and CSS Modules.
-   - Uses a fixed 360px mobile shell for fidelity with the original mobile designs.
-   - Provides both the current checkout flow and an alternate preparation guide preview.
+The primary coded experience is the Current Checkout mode:
 
-The system works because design decisions are captured before and alongside implementation. Specs and cache files explain what should be built; React components show how those decisions were translated into a working prototype.
+![Current Checkout Full Page QC](docs/assets/current-checkout-full-page-qa.png)
 
-## 2. Core Repository Layers
+The repository also includes a separate preparation-guide concept preview:
 
-```text
-tokens/                Design token source of truth and token hierarchy notes
-specs/                 Component and checkout screen specifications
-cache/                 Token audits, build decisions, and prior component memory
-flows/                 End-to-end Diagnostics Checkout flow model
-skills/                Reusable workflow instructions for Figma-to-spec work
-components/            Shared primitives such as Button, Badge, and Icon
-src/checkout/          Checkout app, local state machine, screens, and sheets
-src/assets/checkout/   Local checkout assets and Figma-extracted illustrations
-docs/                  Handoff documentation and QA outputs
-```
+![Prep Guide Sheet v2 CTA QA](docs/assets/prep-guide-sheet-v2-cta-qa.png)
 
-Each layer has a different job. Tokens define the available design language. Specs describe the component or screen. Cache files explain what was found and audited. The React app implements the flow. Docs summarize how everything works and what changed.
+## Demo Path
 
-## 3. Skills Used In This Project
-
-The `skills/` directory documents the repeatable workflow used to move from design inspection to implementation-ready documentation.
-
-### `ds-team`
-
-`skills/ds-team.md` is the orchestrator.
-
-It helps by coordinating the full design-system workflow:
-
-- Loads existing cache files so new work inherits prior decisions.
-- Reads token references from `tokens/tokens.json`.
-- Delegates Figma interpretation to `component-god`.
-- Delegates token validation to `token-police`.
-- Produces cache files that preserve the audit trail.
-
-This is useful because a checkout flow has many related components. Without orchestration, every component can drift in naming, spacing, token usage, and interaction rules. `ds-team` keeps the work coherent.
-
-### `component-god`
-
-`skills/component-god.md` is the spec writer.
-
-It helps by translating a Figma frame into a complete component spec:
-
-- Component name and prompt aliases.
-- Variant dimensions.
-- HTML semantics.
-- Sub-elements and slots.
-- Auto-layout spacing and padding.
-- Interactive states.
-- Accessibility expectations.
-- Token references for colors, type, space, radius, and shadows.
-
-It intentionally does not write code. That separation matters: first the design is converted into a stable specification, then the implementation follows that specification.
-
-### `token-police`
-
-`skills/token-police.md` is the deterministic token auditor.
-
-It helps by checking that the spec is actually compatible with the token system:
-
-- Verifies every `token.*` reference exists in `tokens/tokens.json`.
-- Flags literal hex values in specs.
-- Checks required focus and disabled state fields.
-- Reports missing tokens instead of inventing substitutes.
-
-This prevents hidden design-system drift. If a color or spacing value has no semantic token, the gap is documented instead of silently hard-coded.
-
-## 4. Step-By-Step Work We Followed
-
-### Step 1: Deconstructed the Diagnostics Checkout flow
-
-The checkout journey was mapped into `flows/DiagnosticsCheckout.md`.
-
-The happy path is:
+The implemented pre-payment flow is:
 
 ```text
 Cart
@@ -101,217 +33,104 @@ Cart
   -> Booking Details sheet
 ```
 
-Payment and Booking Summary were kept out of scope because those screens were not deconstructed for this milestone.
+The `Proceed to pay` CTA is a visual endpoint. Payment and Booking Summary are not implemented in this milestone.
 
-### Step 2: Captured component specs and cache notes
+## Implemented Behavior
 
-Reusable components and checkout-specific pieces were documented under `specs/` and `cache/`.
+- Fixed 360px mobile shell with page scrolling.
+- Cart page with tests, preparation guidance, savings, coupons, NeuCoins, additional services, bill summary, and sticky CTA.
+- Bottom-sheet navigation for patient selection, adding a patient, slot selection, and booking details.
+- Local selection state for patients, address, slot, day, services, and bill-summary expansion.
+- Address selection with return to the calling sheet.
+- Slot selection with day pills, time-of-day groups, surcharge display, and a high-demand badge.
+- Current Checkout and Prep Guide Sheet v2 preview modes.
+- Local design-system primitives for Button, Badge, and Icon.
 
-Examples include:
+## Visual-Only And Simplified Behavior
 
-- `AppHeader`
-- `SavingsBanner`
-- `LabTestCard`
-- `PreparationAlertBanner`
-- `AdditionalServicesRow`
-- `BillSummaryCard`
-- `StickyBottomBar`
-- `BottomSheet`
-- `AccordionCard`
-- `SummaryRow`
-- `TimeSlotRow`
+The following controls exist to communicate the intended design but are not complete production behaviors:
 
-The cache layer records token audits, missing token notes, measured values, and decisions made during deconstruction.
+- Payment, search, Add Address, carousel Add buttons, coupon navigation, and NeuCoins redemption are visual-only.
+- Some patient stepper controls are visual-only.
+- Patient form values are not persisted; the prototype uses deterministic local data.
+- Patient selection is simplified and is not maintained as a separate mapping for each test.
+- Changing the selected day does not load a different slot inventory.
+- Booking Details currently displays the selected time with a fixed `Today` label.
+- Pricing data is illustrative. The fixed bill-line breakdown is not a production billing calculation.
 
-### Step 3: Built the React prototype
+## Out Of Scope
 
-The runnable app was implemented in `src/checkout/CheckoutApp.tsx` and styled in `src/checkout/CheckoutApp.module.css`.
+- Payment page and payment processing.
+- Booking Summary and booking confirmation.
+- Backend or API integration.
+- Persistent user, cart, or session storage.
+- Responsive tablet and desktop layouts.
+- Production validation of clinical, scheduling, payment, or pricing rules.
 
-The app uses local React state instead of a backend:
+## Design-System Record
 
-- `previewMode`: switches between current checkout and Prep Guide Sheet v2.
-- `page`: switches between Cart and Choose Address.
-- `sheet`: controls active bottom sheets.
-- Local IDs track selected patient, address, slot, day, additional services, and bill summary expansion.
+This repository is also a record of how the checkout was deconstructed, specified, audited, implemented, iterated, and verified.
 
-This is enough for a high-fidelity prototype because the goal is UX fidelity and flow validation, not production persistence.
+```text
+tokens/                Token source and hierarchy notes
+specs/                 Component and checkout-screen specifications
+cache/                 Token audits, measured values, and decisions
+flows/                 Diagnostics checkout flow model
+skills/                Repeatable Figma-to-spec workflow instructions
+components/            Local Button, Badge, and Icon primitives
+src/checkout/          Checkout app, local state machine, and screens
+src/assets/checkout/   Local checkout assets and illustrations
+docs/                  Handoff notes and QA evidence
+```
 
-### Step 4: Implemented the 360px mobile shell
+The design-system workflow separates specification from implementation. `component-god` translates inspected Figma frames into component specs; `token-police` checks token references, literal values, and required states; `ds-team` coordinates the workflow and preserves cache notes.
 
-The prototype is fixed to a 360px-wide mobile app shell.
+## Architecture
 
-This lets the coded screens match the mobile design assumptions:
+`CheckoutApp` is the root local state machine. It renders the fixed shell, current page, active bottom sheet, preview mode, and local selection state. There is no router, server API, or database.
 
-- Sticky app headers.
-- Sticky bottom bars.
-- Bottom sheets anchored to the mobile shell.
-- Full-screen Choose Address route.
-- No tablet or desktop responsive variants in this milestone.
+This architecture is intentional for a visual prototype: state transitions are deterministic, the coded flow is easy to inspect, and the design evidence remains alongside the implementation.
 
-The preview toggle is outside the mobile shell so it does not alter the screen being evaluated.
+## Verification Status
 
-### Step 5: Added local checkout assets
+| Area | Status | Evidence |
+| --- | --- | --- |
+| Production build | Passing | `npm run build` completes the TypeScript and Vite build. |
+| Browser QA | Complete for prototype scope | Manual checks are recorded in [`docs/qa-results.md`](docs/qa-results.md). |
+| Current Checkout visual QA | Complete for prototype scope | 360px full-page capture and overflow checks are recorded. |
+| Pre-payment interaction path | Complete for prototype scope | Cart through Booking Details is documented and manually checked. |
+| Automated test suite | Not present | The package does not define an `npm test` script. |
+| Production checkout behavior | Not implemented | Payment, booking confirmation, persistence, and APIs are intentionally absent. |
 
-Checkout assets were stored under `src/assets/checkout/` and exported through `src/assets/checkout/index.ts`.
+The QA record covers visual dimensions, overflow, preview modes, and the documented happy path. It is not a production accessibility, payment, clinical, or backend certification.
 
-This includes:
-
-- TATA 1mg Labs logo.
-- Lab test illustration.
-- Savings coin.
-- Coupon and NeuCoins artwork.
-- Additional services illustrations.
-- Summary row icons.
-- Weather icons.
-- Patient avatars.
-
-Complex illustrations remain local assets. Only reusable UI symbols belong in the design-system `Icon` component.
-
-### Step 6: Implemented the current checkout screens
-
-The current checkout prototype includes:
-
-- Cart screen with savings, test cards, preparation alert, coupon, NeuCoins, additional services, bill summary, and sticky CTA.
-- Select Patient bottom sheet.
-- Add Patient stacked bottom sheet.
-- Select Slot bottom sheet.
-- Choose Address full-screen page.
-- Booking Details bottom sheet.
-- Expandable bill summary.
-
-### Step 7: Iterated on preparation guide UX
-
-Preparation guidance had multiple treatments:
-
-1. **Earlier referenced concept**
-   - A tappable row opened a consolidated preparation bottom sheet with tabs.
-   - The repo references this as a previous design, but no full standalone implementation spec existed locally.
-
-2. **Current inline preparation UX**
-   - Cart-level `PreparationAlertBanner`.
-   - Inline expanded preparation details inside each `LabTestCard`.
-   - No chevron and no interaction required to see prep details.
-
-3. **Prep Guide Sheet v2 preview**
-   - Added as a separate preview mode.
-   - Does not replace the current checkout.
-   - Shows a dimmed cart background and a preparation guide bottom sheet.
-   - Uses the shared documented `Button` component for the bottom CTA.
-
-### Step 8: Corrected UI details from QA feedback
-
-Two notable QA corrections were made:
-
-- Additional Services rows were reset from browser-default grey button styling into proper selectable white cards.
-- Prep Guide Sheet v2 CTA was corrected from an oversized custom 68px button to the documented 44px shared Button primitive.
-
-### Step 9: Verified the output
-
-Validation included:
-
-- `npm run build`.
-- Browser checks at `http://127.0.0.1:5173/`.
-- 360px app width checks.
-- No-horizontal-overflow checks.
-- Full Current Checkout page capture.
-- Happy-path interaction checks through Booking Details.
-- Prep Guide Sheet v2 preview checks.
-- CTA measurement check: 44px height and 312px width.
-
-QA results are documented in [docs/qa-results.md](docs/qa-results.md).
-
-## 5. How The Prototype Works Internally
-
-`CheckoutApp` is the root state machine.
-
-It renders:
-
-- The external preview switcher.
-- The fixed 360px app shell.
-- The current page: Cart or Choose Address.
-- The active checkout sheet, if any.
-- The Prep Guide Sheet v2 overlay when preview mode is active.
-
-The flow is intentionally local and deterministic. There is no router, server API, or persistent database. This keeps the prototype focused on interaction quality, visual fidelity, and checkout state transitions.
-
-## 6. Preview Modes And Outputs
-
-The app has two preview modes:
-
-- `Current checkout`: the primary cart-to-booking happy path.
-- `Prep Guide Sheet v2`: alternate preparation guide bottom-sheet preview.
-
-The generated Current Checkout page was captured as a full 360px-wide artifact:
-
-![Current Checkout Full Page QC](docs/assets/current-checkout-full-page-qa.png)
-
-That artifact documents the complete coded Cart page, including:
-
-- Savings banner.
-- Preparation alert.
-- Test cards with inline preparation details.
-- Recommendation carousels.
-- Coupon and NeuCoins widgets.
-- Corrected Additional Services rows.
-- Bill summary.
-- Sticky Continue CTA.
-
-The alternate preparation guide output is:
-
-![Prep Guide Sheet v2 CTA QA](docs/assets/prep-guide-sheet-v2-cta-qa.png)
-
-This screenshot documents the corrected v2 prep sheet with a DS-compliant 44px CTA.
-
-## 7. What Is Included
-
-- Runnable React/Vite prototype.
-- Local checkout assets.
-- Design-system primitives.
-- Token source files.
-- Component specs.
-- Cache and token audit notes.
-- Flow documentation.
-- Detailed implementation and QA documentation.
-- GitHub publication-ready repository structure.
-
-## 8. What Is Not Included
-
-- Payment page implementation.
-- Booking Summary implementation.
-- Backend/API integration.
-- Responsive tablet/desktop layouts.
-- Persistent user/session storage.
-
-These are intentionally excluded because the milestone focused on the high-fidelity 360px diagnostics checkout happy path.
-
-## 9. Documentation Map
+## Documentation Map
 
 - [Checkout Flow](docs/checkout-flow.md)
 - [Implementation Notes](docs/implementation-notes.md)
 - [Preparation Guide Iterations](docs/preparation-guide-iterations.md)
 - [QA Results](docs/qa-results.md)
+- [Diagnostics Checkout Flow Model](flows/DiagnosticsCheckout.md)
 
-## 10. Useful Commands
+## Quick Start
 
-The README intentionally starts with fundamentals rather than setup, but the project can still be run locally with:
+Requirements: Node.js and npm.
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
-Production validation:
+Open the URL printed by Vite. For a production build:
 
 ```bash
 npm run build
 ```
 
-## 11. GitHub Publication
+## Asset Attribution And Rights
 
-This project was prepared and pushed as the public GitHub repository:
+The checkout includes local Figma-derived and 1mg/TATA 1mg brand assets for prototype review. See [`LICENSE-ASSETS.md`](LICENSE-ASSETS.md) for the asset scope and attribution restrictions.
 
-```text
-https://github.com/yashsharma1mg/DesMania
-```
+## License
 
-Generated dependencies and build output are intentionally excluded from Git. Source assets, specs, cache documentation, flow docs, implementation docs, and selected QA screenshots are committed.
+Original source code is licensed under the [Apache License 2.0](LICENSE). Checkout assets, screenshots, Figma-derived designs, 1mg branding, and third-party content are excluded from that license as described in [`LICENSE-ASSETS.md`](LICENSE-ASSETS.md). Dependencies retain their own licenses.
